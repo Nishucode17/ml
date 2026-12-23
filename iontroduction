@@ -1,0 +1,39 @@
+what is ml?
+condition data modelinga;gorithm=trainig =predict
+1 supervised
+    linear,logistic,knn,decision making tree random forest 
+
+2 unsupervised
+pca,dbscan,aprori
+3reinforcewment /base// word self
+model train= pipeline
+data - algorithm choose - ready - api- ci/cd-server
+website /mpb = integerate ai 
+---------------------------------------------------------------
+training and testing// 80 20
+random state =mix never
+standard scaler = convert high level diffrence to 0 to 1
+confusion metrix= tp tn fp fn
+-------------------------------------------------------------
+topic of ml life cycle 
+problem identification 
+data collect :-  1 web scrapping
+                 2 paid third party api
+                 3 api flipkart
+data preprocessing
+feature eng 1 need 
+            2 coloumn dob- age
+----------------------------------------------------
+trainig and testing split random state tes_size = 0.2
+model evaluation
+1 conf metrics 2 precisson recall
+f1 score 
+hyper parameter tunnig //parameter 
+deployment
+------------------------------------------------------
+pipeline 
+--------------------------------------------------------------
+1 supervised 
+        classification -
+        regression-
+        train =thresold hold = decide = live 80 percrent
