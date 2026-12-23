@@ -1,0 +1,5 @@
+python
+pandas
+uvicorn
+fastapi
+scikit-learn
