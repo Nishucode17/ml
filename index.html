@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Marks Predictor</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #22c55e;
+      --error: #ef4444;
+      --surface: #0b1222;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .status-badge.online {
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+    }
+
+    .status-badge.online .status-dot {
+      background: var(--success);
+    }
+
+    .status-badge.offline {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+    }
+
+    .status-badge.offline .status-dot {
+      background: var(--error);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+      margin-bottom: 24px;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #e2e8f0;
+    }
+
+    .range-hint {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    input[type="number"],
+    input[type="url"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="number"]:focus,
+    input[type="url"]:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      margin-top: 10px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .preset-btn {
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #082f49;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .result-card {
+      margin-top: 22px;
+      padding: 18px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      display: none;
+    }
+
+    .result-card.visible {
+      display: block;
+    }
+
+    .result-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .result-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .result-note {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .error-msg {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .error-msg.visible {
+      display: block;
+    }
+
+    .history {
+      margin-top: 22px;
+      border-top: 1px solid var(--card-border);
+      padding-top: 16px;
+      display: none;
+    }
+
+    .history.visible {
+      display: block;
+    }
+
+    .history-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .history-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.6);
+    }
+
+    details {
+      margin-top: 18px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    summary {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    details .field {
+      margin-top: 10px;
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="header">
+      <h1>Marks Predictor</h1>
+      <span id="statusBadge" class="status-badge">
+        <span class="status-dot"></span>
+        <span id="statusText">Checking API...</span>
+      </span>
+    </div>
+    <p class="subtitle">
+      Enter your daily study hours to predict expected marks using your linear regression model.
+    </p>
+
+    <form id="predictForm">
+      <div class="field">
+        <label for="studyHours">
+          <span>Study Hours</span>
+          <span class="range-hint">Trained range: 1.0 – 9.9 hrs</span>
+        </label>
+        <input
+          id="studyHours"
+          name="StudyHours"
+          type="number"
+          step="0.1"
+          min="0"
+          max="24"
+          value="5.0"
+          required
+        />
+        <input
+          id="studySlider"
+          type="range"
+          min="0"
+          max="12"
+          step="0.1"
+          value="5.0"
+          aria-label="Study hours slider"
+        />
+        <div class="presets">
+          <button type="button" class="preset-btn" data-hours="2">2 hrs</button>
+          <button type="button" class="preset-btn" data-hours="4">4 hrs</button>
+          <button type="button" class="preset-btn" data-hours="6">6 hrs</button>
+          <button type="button" class="preset-btn" data-hours="8">8 hrs</button>
+          <button type="button" class="preset-btn" data-hours="9.5">9.5 hrs</button>
+        </div>
+      </div>
+
+      <button id="submitBtn" class="submit-btn" type="submit">Predict Marks</button>
+    </form>
+
+    <div id="errorBox" class="error-msg" role="alert"></div>
+
+    <section id="resultCard" class="result-card" aria-live="polite">
+      <div class="result-label">Predicted Marks</div>
+      <div id="resultValue" class="result-value">--</div>
+      <div id="resultNote" class="result-note"></div>
+    </section>
+
+    <section id="historySection" class="history">
+      <div class="history-title">Recent Predictions</div>
+      <ul id="historyList" class="history-list"></ul>
+    </section>
+
+    <details>
+      <summary>API Settings</summary>
+      <div class="field">
+        <label for="apiBase">Backend URL</label>
+        <input id="apiBase" type="url" placeholder="https://your-app.onrender.com" />
+      </div>
+    </details>
+  </main>
+
+  <script>
+    const form = document.getElementById("predictForm");
+    const studyHoursInput = document.getElementById("studyHours");
+    const studySlider = document.getElementById("studySlider");
+    const submitBtn = document.getElementById("submitBtn");
+    const resultCard = document.getElementById("resultCard");
+    const resultValue = document.getElementById("resultValue");
+    const resultNote = document.getElementById("resultNote");
+    const errorBox = document.getElementById("errorBox");
+    const historySection = document.getElementById("historySection");
+    const historyList = document.getElementById("historyList");
+    const statusBadge = document.getElementById("statusBadge");
+    const statusText = document.getElementById("statusText");
+    const apiBaseInput = document.getElementById("apiBase");
+
+    const defaultBase =
+      window.location.protocol === "file:"
+        ? "https://placement-api-1xvb.onrender.com"
+        : window.location.origin;
+
+    apiBaseInput.value = defaultBase;
+
+    function getApiBase() {
+      return apiBaseInput.value.trim().replace(/\/+$/, "");
+    }
+
+    studyHoursInput.addEventListener("input", () => {
+      const val = parseFloat(studyHoursInput.value);
+      if (!Number.isNaN(val)) {
+        studySlider.value = Math.min(12, Math.max(0, val));
+      }
+    });
+
+    studySlider.addEventListener("input", () => {
+      studyHoursInput.value = studySlider.value;
+    });
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const hours = btn.dataset.hours;
+        studyHoursInput.value = hours;
+        studySlider.value = hours;
+      });
+    });
+
+    async function checkApiStatus() {
+      statusBadge.classList.remove("online", "offline");
+      statusText.textContent = "Checking API...";
+      try {
+        const res = await fetch(`${getApiBase()}/test`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        statusBadge.classList.add("online");
+        statusText.textContent = data.messages ? "API Online" : "Connected";
+      } catch {
+        statusBadge.classList.add("offline");
+        statusText.textContent = "API Offline";
+      }
+    }
+
+    apiBaseInput.addEventListener("change", checkApiStatus);
+
+    const history = [];
+
+    function renderHistory() {
+      if (history.length === 0) return;
+      historySection.classList.add("visible");
+      historyList.innerHTML = history
+        .map(
+          (item) => `
+          <li class="history-item">
+            <span>${item.hours} hrs</span>
+            <strong>${item.marks.toFixed(2)} marks</strong>
+          </li>`
+        )
+        .join("");
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.classList.remove("visible");
+
+      const hours = parseFloat(studyHoursInput.value);
+      if (Number.isNaN(hours) || hours < 0) {
+        errorBox.textContent = "Please enter a valid non-negative number for Study Hours.";
+        errorBox.classList.add("visible");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Predicting...";
+
+      try {
+        const res = await fetch(`${getApiBase()}/insert`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ StudyHours: hours }),
+        });
+
+        if (!res.ok) {
+          throw new Error(`Request failed with status ${res.status}`);
+        }
+
+        const data = await res.json();
+        const rawMarks = Number(data["u r marks is"]);
+        if (Number.isNaN(rawMarks)) {
+          throw new Error("Unexpected response format from server.");
+        }
+
+        const clamped = Math.min(100, Math.max(0, rawMarks));
+        resultValue.textContent = `${rawMarks.toFixed(2)}`;
+        resultNote.textContent =
+          rawMarks > 100 || rawMarks < 0
+            ? `For ${hours} study hours (note: linear extrapolation beyond 0–100; clamped estimate: ${clamped.toFixed(2)})`
+            : `Estimated score for ${hours} study hours`;
+        resultCard.classList.add("visible");
+
+        history.unshift({ hours, marks: rawMarks });
+        if (history.length > 5) history.pop();
+        renderHistory();
+      } catch (err) {
+        errorBox.textContent = `Could not get prediction: ${err.message}`;
+        errorBox.classList.add("visible");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Predict Marks";
+      }
+    });
+
+    checkApiStatus();
+  </script>
+</body>
+</html>
